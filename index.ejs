@@ -29,7 +29,49 @@
                         </div>
                         <div class="w3-container w3-large">
                             <p>
-                                <%= page.description ? page.description : "无描述信息" %>
+                                <% 
+                                let displayText = page.description;
+                                if (!displayText || displayText.trim() === '') {
+                                    // 提取正文前100个字符作为描述
+                                    let plainText = page.content
+                                        // 移除YAML front matter
+                                        .replace(/^---[\s\S]*?---\s*/m, '')
+                                        // 移除 script/style 块（避免污染摘要与样式错乱）
+                                        .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, '')
+                                        // 移除 HTML 注释
+                                        .replace(/<!--[\s\S]*?-->/g, '')
+                                        // 移除HTML标签
+                                        .replace(/<[^>]*>/g, '')
+                                        // 移除Markdown图片
+                                        .replace(/!\[.*?\]\(.*?\)/g, '')
+                                        // 移除Markdown链接，保留链接文本
+                                        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+                                        // 移除Markdown标题标记
+                                        .replace(/^#{1,6}\s+/gm, '')
+                                        // 移除Markdown粗体斜体标记，保留文本
+                                        .replace(/\*{1,3}([^*]*)\*{1,3}/g, '$1')
+                                        .replace(/_{1,3}([^_]*)_{1,3}/g, '$1')
+                                        // 移除Markdown代码标记，保留代码内容
+                                        .replace(/`{1,3}([^`]*)`{1,3}/g, '$1')
+                                        // 移除Markdown列表标记
+                                        .replace(/^\s*[-*+]\s+/gm, '')
+                                        .replace(/^\s*\d+\.\s+/gm, '')
+                                        // 移除Markdown引用标记
+                                        .replace(/^>\s*/gm, '')
+                                        // 移除Markdown分割线
+                                        .replace(/^[-*_]{3,}\s*$/gm, '')
+                                        // 移除多余的空白字符
+                                        .replace(/\s+/g, ' ')
+                                        .trim();
+                                    
+                                    if (plainText.length > 100) {
+                                        displayText = plainText.substring(0, 100) + '...';
+                                    } else {
+                                        displayText = plainText || '暂无描述信息...';
+                                    }
+                                }
+                                %>
+                                <%= displayText %>
                             </p>
                         </div>
                         <hr>
@@ -63,4 +105,3 @@
     </div>
     <%- include('./partials/footer') %>
 </div>
-

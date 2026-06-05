@@ -37,3 +37,8 @@ function insertTOC(titles) {
     }
   }
 }
+
+// 初始化代码高亮
+if (typeof hljs !== 'undefined') {
+  hljs.initHighlightingOnLoad();
+}
